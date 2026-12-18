@@ -25,7 +25,7 @@ def validate_configs(paths: list[Path]) -> int:
             alerts = Alert.list_from_file(path)
             all_alerts += alerts
             print(f"OK ({len(alerts)} alert(s)): {path}")
-        except (ValueError, FileNotFoundError, Exception) as exc:
+        except Exception as exc:  # noqa: BLE001 - report and skip bad configs
             print(f"FAIL: {exc}")
             failed.append(str(path))
 
