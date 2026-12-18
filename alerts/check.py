@@ -33,7 +33,7 @@ AWS authentication if no alerts are due for checking.
 import argparse
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -117,7 +117,7 @@ def check_alerts(
     Return codes: 0 = ran to completion; non-zero = script error.
     """
     if now is None:
-        now = datetime.now(tz=timezone.utc)
+        now = datetime.now(tz=UTC)
 
     due_alerts = find_due_alerts(config_files, now)
 
@@ -154,7 +154,7 @@ def check_alerts(
             print(result.status_message())
 
     failures = [
-        result for result in results if not result.status == ResultStatus.PASS
+        result for result in results if result.status != ResultStatus.PASS
     ]
 
     if output_format == "json":
@@ -213,7 +213,7 @@ def main() -> int:
     if not config_files:
         raise ValueError(
             f"No config files provided, and none found in default "
-            f"{str(ALERT_CONFIG_DIR)}/ subdir",
+            f"{ALERT_CONFIG_DIR!s}/ subdir",
         )
 
     return check_alerts(config_files, args.dry_run, args.output_format)

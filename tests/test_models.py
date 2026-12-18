@@ -1,7 +1,7 @@
 """Unit tests for alerts/models.py."""
 
 import dataclasses
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -23,9 +23,6 @@ from tests.conftest import (
     make_result_container,
     write_raw_config,
 )
-
-UTC = timezone.utc
-
 
 # ---------------------------------------------------------------------------
 # Test required_fields()
@@ -136,7 +133,7 @@ class TestAlert:
             make_alert(schedule="0 * * *")
 
     def test_query_window_lookback(self):
-        now = datetime(2026, 9, 24, 12, 5, tzinfo=timezone.utc)
+        now = datetime(2026, 9, 24, 12, 5, tzinfo=UTC)
         alert = make_alert(lookback_hours=12)
         assert alert.query_window(now) == (now - timedelta(hours=12), now)
 
@@ -144,8 +141,8 @@ class TestAlert:
         "now",
         [
             # On-time and delayed workflow runs search the same window
-            datetime(2026, 9, 24, 12, 0, tzinfo=timezone.utc),
-            datetime(2026, 9, 24, 14, 59, tzinfo=timezone.utc),
+            datetime(2026, 9, 24, 12, 0, tzinfo=UTC),
+            datetime(2026, 9, 24, 14, 59, tzinfo=UTC),
         ],
     )
     @pytest.mark.parametrize("fail_if", ["match", "no_match"])
@@ -157,8 +154,8 @@ class TestAlert:
             max_duration_minutes=90,
         )
         assert alert.query_window(now) == (
-            datetime(2026, 9, 24, 9, 0, tzinfo=timezone.utc),
-            datetime(2026, 9, 24, 10, 30, tzinfo=timezone.utc),
+            datetime(2026, 9, 24, 9, 0, tzinfo=UTC),
+            datetime(2026, 9, 24, 10, 30, tzinfo=UTC),
         )
 
     def test_as_dict_returns_correctly_populated_dictionary(

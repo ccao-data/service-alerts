@@ -17,7 +17,7 @@ import dataclasses
 import enum
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Literal, Protocol, Type
+from typing import Any, ClassVar, Literal, Protocol
 
 import yaml
 from croniter import croniter
@@ -28,10 +28,10 @@ from alerts.constants import ALLOWED_SCHEDULE_HOURS, CHECK_WINDOW_HOURS
 class DataclassType(Protocol):
     """Custom type to help us annotate functions that accept a dataclass."""
 
-    __dataclass_fields__: dict
+    __dataclass_fields__: ClassVar[dict[str, Any]]
 
 
-def required_fields(dataclass: Type[DataclassType]) -> list[str]:
+def required_fields(dataclass: type[DataclassType]) -> list[str]:
     """Helper function that takes a dataclass and returns a list of strings
     representing the names of fields that are required to initialize an
     instance of that dataclass. Useful for validating dataclasses prior to
@@ -420,7 +420,7 @@ def validate_schedule(schedule: str) -> tuple[bool, str]:
 
     try:
         expanded, _ = croniter.expand(schedule)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - croniter raises varied errors
         return False, f"Invalid cron expression: {exc}"
 
     minute_values = set(expanded[0])

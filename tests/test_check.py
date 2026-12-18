@@ -1,7 +1,7 @@
 """Unit tests for alerts/check.py."""
 
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -11,8 +11,6 @@ import yaml
 from alerts.check import check_alerts, evaluate_alert, main, query_cloudwatch
 from alerts.models import Alert, ResultContainer, ResultStatus
 from tests.conftest import make_alert, make_paginator, write_config
-
-UTC = timezone.utc
 
 _NOW = datetime(2026, 6, 16, 12, 0, tzinfo=UTC)
 _FIND_NOW = datetime(2026, 6, 16, 12, 30, tzinfo=UTC)
